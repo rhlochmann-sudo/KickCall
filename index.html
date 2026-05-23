@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KickCall — Live Soccer Betting Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g1:#0A2E1A; --g2:#1A7A4A; --g3:#2ECC71; --g4:#7CCC9A; --g5:#E8F5EE;
+  --amber:#F39C12; --red:#E24B4A; --off:#F7FAF8; --dark:#0D1F14;
+  --gray:#64748B; --lgray:#E8EEE0; --border:#D4E4DA; --card:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--dark);min-height:100vh}
+
+/* NAV */
+.nav{background:var(--g1);border-bottom:1px solid rgba(124,204,154,.15);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;letter-spacing:-.5px}
+.logo span{color:var(--g3)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.live-ind{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--g4);font-family:'DM Mono',monospace}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--g3);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.demo-badge{background:rgba(243,156,18,.15);border:1px solid rgba(243,156,18,.3);color:var(--amber);font-size:11px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:20px;display:none}
+.demo-badge.show{display:inline-flex;align-items:center;gap:4px}
+.btn-pro{background:var(--g2);color:#fff;padding:6px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--g1) 0%,#0F3D22 100%);padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(124,204,154,.12)}
+.hero h1{font-family:'DM Serif Display',serif;font-size:20px;color:#fff;letter-spacing:-.3px}
+.hero p{font-size:13px;color:var(--g4);margin-top:2px}
+.value-count{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.25);border-radius:8px;padding:8px 16px;text-align:center;min-width:80px}
+.value-count .num{font-family:'DM Serif Display',serif;font-size:28px;color:var(--g3);line-height:1}
+.value-count .lbl{font-size:10px;color:var(--g4);margin-top:2px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px}
+
+/* TABS */
+.tabs{background:var(--g1);padding:0 2rem;display:flex;border-bottom:1px solid rgba(124,204,154,.12)}
+.tab{padding:12px 18px;font-size:13px;font-weight:500;color:var(--g4);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.active{color:var(--g3);border-bottom-color:var(--g3)}
+
+/* MAIN */
+.main{padding:1.25rem 2rem;max-width:860px}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace;margin-bottom:10px;margin-top:4px}
+.sec-hdr::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* MATCH CARD */
+.match-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:box-shadow .15s,border-color .15s;margin-bottom:10px}
+.match-card:hover{box-shadow:0 4px 20px rgba(26,122,74,.1);border-color:#B8D9C4}
+.match-card.has-value{border-left:3px solid var(--g2)}
+.match-card.expanded{box-shadow:0 6px 30px rgba(26,122,74,.15);border-color:var(--g2)}
+.card-hdr{padding:14px 16px}
+.card-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--gray);font-family:'DM Mono',monospace;margin-bottom:10px}
+.badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.5px}
+.bv{background:#E8F5EE;color:#0F4D2E}.bl{background:#FEF9E7;color:#854F0B}.bn{background:rgba(46,204,113,.1);color:var(--g2)}
+.score-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.team{font-size:15px;font-weight:600;color:var(--dark)}.team.away{text-align:right}
+.score-block{text-align:center}
+.score{font-family:'DM Serif Display',serif;font-size:26px;color:var(--dark);letter-spacing:3px}
+.minute{font-family:'DM Mono',monospace;font-size:11px;color:var(--g2);font-weight:500}
+.card-stats{display:flex;gap:6px;padding:10px 16px;border-top:1px solid var(--lgray);background:#FAFBFA;flex-wrap:wrap}
+.sc{font-size:11px;color:var(--gray);background:#F0F4F1;padding:3px 9px;border-radius:20px;font-family:'DM Mono',monospace}
+.sc.hi{color:var(--g2);background:var(--g5)}
+
+/* PANEL */
+.exp-panel{border-top:1px solid var(--border);display:none}
+.match-card.expanded .exp-panel{display:block}
+.panel-body{padding:16px}
+.psec{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-family:'DM Mono',monospace}
+
+/* XG */
+.xg-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.xg-team{font-size:11px;font-family:'DM Mono',monospace;color:var(--gray);min-width:36px}
+.xg-track{flex:1;height:6px;background:var(--lgray);border-radius:3px;overflow:hidden}
+.xg-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.xg-h{background:var(--g2)}.xg-a{background:var(--red)}
+.xg-val{font-size:12px;font-weight:500;color:var(--dark);min-width:32px;text-align:right;font-family:'DM Mono',monospace}
+
+/* MOMENTUM */
+.mom-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--gray);margin-bottom:4px;font-family:'DM Mono',monospace}
+.mom-track{height:8px;background:var(--lgray);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.mom-fill{height:100%;background:linear-gradient(90deg,var(--g2),var(--g3));border-radius:4px;transition:width .8s ease}
+
+/* STATS GRID */
+.sg{display:grid;grid-template-columns:1fr auto 1fr;gap:3px 8px;margin-bottom:16px}
+.sgh{font-size:13px;font-weight:600;color:var(--dark);text-align:right}
+.sgl{font-size:11px;color:var(--gray);text-align:center;font-family:'DM Mono',monospace}
+.sga{font-size:13px;font-weight:600;color:var(--dark)}
+
+/* REC CARD */
+.rec-card{background:var(--g5);border:1px solid #C5DFD0;border-left:3px solid var(--g2);border-radius:8px;padding:14px;margin-bottom:10px}
+.rec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.rec-market{font-size:15px;font-weight:600;color:var(--dark);font-family:'DM Serif Display',serif}
+.rec-conf{font-size:13px;font-weight:500;color:var(--g2);font-family:'DM Mono',monospace}
+.rec-reason{font-size:13px;color:#3D5E4A;line-height:1.55;margin-bottom:10px}
+.rec-odds-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rec-odds{font-size:15px;font-weight:600;color:var(--dark);font-family:'DM Serif Display',serif}
+.rec-book{font-size:12px;color:var(--gray)}
+.rec-ev{font-size:11px;font-weight:600;color:var(--g2);background:#D4EEE0;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace}
+
+/* NO BET */
+.nobet{background:#F8FAFB;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center;margin-bottom:10px}
+.nobet-icon{font-size:24px;margin-bottom:6px}
+.nobet-title{font-size:14px;font-weight:600;color:var(--dark);margin-bottom:4px}
+.nobet-sub{font-size:12px;color:var(--gray);line-height:1.5}
+
+/* AI LOADING */
+.ai-load{background:var(--g5);border:1px dashed #C5DFD0;border-radius:8px;padding:20px;text-align:center;margin-bottom:10px}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--g4);border-top-color:var(--g2);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-load p{font-size:13px;color:var(--g2);font-family:'DM Mono',monospace}
+
+/* ERROR */
+.api-error{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:14px;margin-bottom:10px;font-size:13px;color:#7F1D1D}
+
+/* BUTTONS */
+.btn-p{width:100%;padding:12px;background:var(--g2);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s;margin-bottom:6px}
+.btn-p:hover{background:#156B3E}
+.btn-s{width:100%;padding:10px;background:transparent;color:var(--gray);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+.btn-s:hover{background:var(--lgray)}
+
+/* ALTS */
+.alts{display:none;margin-top:8px}
+.alts.show{display:block}
+.alt-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.alt-name{font-size:13px;color:var(--dark)}
+.alt-right{display:flex;gap:8px;align-items:center}
+.alt-conf{font-size:11px;color:var(--gray);font-family:'DM Mono',monospace}
+.alt-odds{font-size:13px;font-weight:600;color:var(--dark);font-family:'DM Serif Display',serif}
+
+/* LIMIT BANNER */
+.limit{background:#FEF9E7;border:1px solid #F9E0A0;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.limit p{font-size:13px;color:#7A4F00;flex:1}
+.limit strong{font-weight:600}
+.limit button{background:var(--amber);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.limit.used{background:#FEF2F2;border-color:#FECACA}
+.limit.used p{color:#7F1D1D}
+.limit.used button{background:var(--red)}
+
+/* PRO WALL */
+.pro-wall{background:linear-gradient(135deg,var(--g1),#0F3D22);border:1px solid rgba(124,204,154,.2);border-radius:10px;padding:20px;text-align:center;margin-bottom:10px}
+.pro-wall h3{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;margin-bottom:6px}
+.pro-wall p{font-size:13px;color:var(--g4);margin-bottom:14px}
+.pro-wall button{background:var(--g2);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* REFRESH */
+.refresh-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;color:var(--gray);font-family:'DM Mono',monospace}
+.refresh-bar button{background:none;border:1px solid var(--border);color:var(--gray);padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'DM Mono',monospace}
+.refresh-bar button:hover{background:var(--lgray)}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,#f0f4f1 25%,#e8ede9 50%,#f0f4f1 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">Kick<span>Call</span></div>
+  <div class="nav-right">
+    <span class="demo-badge" id="demo-badge">⚠ Demo mode</span>
+    <div class="live-ind"><div class="live-dot"></div><span id="live-count">Loading...</span></div>
+    <button class="btn-pro">Go Pro</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div>
+    <h1>Live Soccer Intelligence</h1>
+    <p>AI watching every match. Alerts when the edge appears.</p>
+  </div>
+  <div class="value-count">
+    <div class="num" id="value-num">—</div>
+    <div class="lbl">Value bets</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setTab(this,'live')">Live now</button>
+  <button class="tab" onclick="setTab(this,'today')">Today</button>
+  <button class="tab" onclick="setTab(this,'tracker')">My bets</button>
+</div>
+
+<div class="main">
+  <div id="tab-live">
+    <div id="limit-bar" class="limit">
+      <span>⚡</span>
+      <p><strong>Free plan:</strong> 2 AI tips per day. <span id="tips-left">2 remaining.</span></p>
+      <button onclick="alert('Pro upgrade coming soon! Full app launching for World Cup 2026.')">Upgrade to Pro</button>
+    </div>
+    <div class="refresh-bar">
+      <span id="last-refresh">Fetching live data...</span>
+      <button onclick="loadMatches()">↻ Refresh</button>
+    </div>
+    <div id="matches-container">
+      <!-- skeleton loaders -->
+      <div class="match-card" style="pointer-events:none">
+        <div class="card-hdr">
+          <div class="skeleton" style="height:12px;width:120px;margin-bottom:12px"></div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
+            <div class="skeleton" style="height:16px;width:80px"></div>
+            <div class="skeleton" style="height:28px;width:70px"></div>
+            <div class="skeleton" style="height:16px;width:80px;margin-left:auto"></div>
+          </div>
+        </div>
+      </div>
+      <div class="match-card" style="pointer-events:none;opacity:.6">
+        <div class="card-hdr">
+          <div class="skeleton" style="height:12px;width:100px;margin-bottom:12px"></div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
+            <div class="skeleton" style="height:16px;width:70px"></div>
+            <div class="skeleton" style="height:28px;width:60px"></div>
+            <div class="skeleton" style="height:16px;width:70px;margin-left:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-today" style="display:none">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center;color:var(--gray)">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--dark);margin-bottom:8px">Pre-match analysis</div>
+      <div style="font-size:13px;line-height:1.6;margin-bottom:14px">AI previews appear 2 hours before kickoff — form, h2h, value rating.</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--g2)">Next: Real Madrid vs Bayern · Today 20:45</div>
+    </div>
+  </div>
+
+  <div id="tab-tracker" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--dark)" id="tr-bets">0</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono',monospace;margin-top:2px">BETS</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--g2)" id="tr-wr">—</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono',monospace;margin-top:2px">WIN %</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--g2)" id="tr-roi">—</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono',monospace;margin-top:2px">ROI</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center;color:var(--gray);font-size:13px">Log your first bet to start tracking KickCall's accuracy.</div>
+  </div>
+</div>
+
+<script>
+var tipsUsed = 0, tipsMax = 2;
+var matchData = [];
+var recCache = {};
+
+// ── LOAD MATCHES ───────────────────────────────────────────────
+async function loadMatches() {
+  document.getElementById('last-refresh').textContent = 'Loading...';
+  try {
+    const r = await fetch('/api/matches');
+    if (!r.ok) throw new Error('Network error');
+    const d = await r.json();
+    matchData = d.matches;
+    renderMatches();
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('last-refresh').textContent = `Updated ${t}`;
+    document.getElementById('live-count').textContent = `${matchData.length} live`;
+
+    // Check demo mode
+    try {
+      const s = await fetch('/api/status');
+      const sd = await s.json();
+      if (sd.demo_mode) document.getElementById('demo-badge').classList.add('show');
+    } catch(e){}
+
+    // Count value matches
+    const recs = await Promise.all(matchData.slice(0,3).map(m => fetch(`/api/recommend/${m.id}`).then(r=>r.json()).catch(()=>null)));
+    const valCount = recs.filter(r => r && r.bet).length;
+    document.getElementById('value-num').textContent = valCount;
+
+  } catch(e) {
+    document.getElementById('matches-container').innerHTML =
+      '<div class="api-error">⚠ Could not connect to KickCall server. Make sure <strong>server.py</strong> is running on port 5000.</div>';
+    document.getElementById('last-refresh').textContent = 'Connection error';
+  }
+}
+
+// ── RENDER ─────────────────────────────────────────────────────
+function renderMatches() {
+  const c = document.getElementById('matches-container');
+  c.innerHTML = '';
+
+  if (!matchData.length) {
+    c.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--gray)"><div style="font-family:\'DM Serif Display\',serif;font-size:20px;color:var(--dark);margin-bottom:8px">No live matches</div><div style="font-size:13px">Check back when your leagues are playing.</div></div>';
+    return;
+  }
+
+  const hdr = document.createElement('div');
+  hdr.className = 'sec-hdr';
+  hdr.innerHTML = '⚡ Live matches';
+  c.appendChild(hdr);
+  matchData.forEach(m => c.appendChild(buildCard(m)));
+}
+
+function buildCard(m) {
+  const div = document.createElement('div');
+  div.className = 'match-card';
+  div.id = `card-${m.id}`;
+
+  const xgDiff = m.xg_home - m.xg_away;
+  const isLate = m.minute >= 75;
+  let badgeHtml = isLate
+    ? '<span class="badge bl">⏱ Late</span>'
+    : '<span class="badge bn">● Live</span>';
+
+  div.innerHTML = `
+    <div class="card-hdr" onclick="toggleCard('${m.id}')">
+      <div class="card-meta">${badgeHtml}<span>${m.league}</span></div>
+      <div class="score-row">
+        <div class="team">${m.home}</div>
+        <div class="score-block">
+          <div class="score">${m.score}</div>
+          <div class="minute">${m.minute}'</div>
+        </div>
+        <div class="team away">${m.away}</div>
+      </div>
+    </div>
+    <div class="card-stats">
+      <span class="sc hi">xG ${m.xg_home.toFixed(1)} – ${m.xg_away.toFixed(1)}</span>
+      <span class="sc">${m.shots_home + m.shots_away} shots</span>
+      <span class="sc">${m.possession_home}% poss</span>
+    </div>
+    <div class="exp-panel" id="panel-${m.id}">
+      ${buildPanelHtml(m)}
+    </div>`;
+  return div;
+}
+
+function buildPanelHtml(m) {
+  const xgMax = Math.max(m.xg_home, m.xg_away, 1.5);
+  const hp = Math.round(m.xg_home / xgMax * 100);
+  const ap = Math.round(m.xg_away / xgMax * 100);
+  const hAbbr = m.home.substring(0,3).toUpperCase();
+  const aAbbr = m.away.substring(0,3).toUpperCase();
+
+  return `<div class="panel-body">
+    <div class="psec">Expected Goals (xG)</div>
+    <div style="margin-bottom:14px">
+      <div class="xg-row"><span class="xg-team">${hAbbr}</span><div class="xg-track"><div class="xg-fill xg-h" style="width:${hp}%"></div></div><span class="xg-val">${m.xg_home.toFixed(2)}</span></div>
+      <div class="xg-row"><span class="xg-team">${aAbbr}</span><div class="xg-track"><div class="xg-fill xg-a" style="width:${ap}%"></div></div><span class="xg-val">${m.xg_away.toFixed(2)}</span></div>
+    </div>
+    <div class="mom-labels"><span>Momentum · last 10 mins</span><span>${m.home} ${m.momentum}%</span></div>
+    <div class="mom-track"><div class="mom-fill" style="width:${m.momentum}%"></div></div>
+    <div class="psec">Live stats</div>
+    <div class="sg" style="margin-bottom:16px">
+      <div class="sgh">${m.shots_home}</div><div class="sgl">Shots</div><div class="sga">${m.shots_away}</div>
+      <div class="sgh">${m.shots_on_target_home}</div><div class="sgl">On target</div><div class="sga">${m.shots_on_target_away}</div>
+      <div class="sgh">${m.corners_home}</div><div class="sgl">Corners</div><div class="sga">${m.corners_away}</div>
+      <div class="sgh">${m.possession_home}%</div><div class="sgl">Possession</div><div class="sga">${100-m.possession_home}%</div>
+      <div class="sgh">${m.cards_home}</div><div class="sgl">Cards</div><div class="sga">${m.cards_away}</div>
+    </div>
+    <div class="psec">AI Recommendation</div>
+    <div id="rec-${m.id}">
+      <div class="ai-load"><div class="spinner"></div><p>Analysing match state...</p></div>
+    </div>
+  </div>`;
+}
+
+// ── TOGGLE / LOAD REC ─────────────────────────────────────────
+function toggleCard(id) {
+  const card = document.getElementById(`card-${id}`);
+  const wasOpen = card.classList.contains('expanded');
+  document.querySelectorAll('.match-card').forEach(c => c.classList.remove('expanded'));
+  if (!wasOpen) {
+    card.classList.add('expanded');
+    if (!recCache[id]) loadRec(id);
+    else renderRec(id, recCache[id]);
+  }
+}
+
+async function loadRec(id) {
+  if (tipsUsed >= tipsMax) {
+    renderPaywall(id);
+    return;
+  }
+  tipsUsed++;
+  updateTipsBar();
+  try {
+    const r = await fetch(`/api/recommend/${id}`);
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    recCache[id] = data;
+
+    // Update value badge on card
+    const card = document.getElementById(`card-${id}`);
+    if (data.bet && card) card.classList.add('has-value');
+
+    // Update value counter
+    const valCount = Object.values(recCache).filter(r => r.bet).length;
+    document.getElementById('value-num').textContent = valCount;
+
+    renderRec(id, data);
+  } catch(e) {
+    document.getElementById(`rec-${id}`).innerHTML =
+      '<div class="api-error">⚠ Could not fetch recommendation. Is server.py running?</div>';
+  }
+}
+
+function renderRec(id, data) {
+  const el = document.getElementById(`rec-${id}`);
+  if (!el) return;
+  const m = matchData.find(x => x.id === id) || {};
+
+  if (!data.bet) {
+    el.innerHTML = `
+      <div class="nobet">
+        <div class="nobet-icon">🛡</div>
+        <div class="nobet-title">No value bet right now</div>
+        <div class="nobet-sub">${data.reason}</div>
+      </div>
+      <button class="btn-s">Ask KickCall why →</button>`;
+    return;
+  }
+
+  const alts = (data.alternatives || []).map(a =>
+    `<div class="alt-item"><span class="alt-name">${a.market}</span><div class="alt-right"><span class="alt-conf">${a.confidence}%</span><span class="alt-odds">${a.odds}</span></div></div>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="rec-card">
+      <div class="rec-hdr">
+        <span class="rec-market">${data.market}</span>
+        <span class="rec-conf">${data.confidence}% confident</span>
+      </div>
+      <div class="rec-reason">${data.reason}</div>
+      <div class="rec-odds-row">
+        <span class="rec-odds">${data.odds}</span>
+        <span class="rec-book">${data.book}</span>
+        <span class="rec-ev">+${data.edge}% edge</span>
+      </div>
+    </div>
+    <button class="btn-p">View on ${data.book} →</button>
+    ${alts ? `<button class="btn-s" onclick="document.getElementById('alts-${id}').classList.toggle('show')">Show alternative bets</button><div class="alts" id="alts-${id}">${alts}</div>` : ''}`;
+}
+
+function renderPaywall(id) {
+  const el = document.getElementById(`rec-${id}`);
+  if (el) el.innerHTML = `
+    <div class="pro-wall">
+      <h3>You've used your 2 free tips today</h3>
+      <p>Upgrade to Pro for unlimited live recommendations across all matches and leagues.</p>
+      <button onclick="alert('Pro launching for World Cup 2026! Sign up at kickcall.io')">Start free trial →</button>
+    </div>`;
+}
+
+function updateTipsBar() {
+  const left = Math.max(0, tipsMax - tipsUsed);
+  const bar = document.getElementById('limit-bar');
+  document.getElementById('tips-left').textContent = `${left} remaining today.`;
+  if (left === 0) bar.classList.add('used');
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function setTab(btn, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['live','today','tracker'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+loadMatches();
+setInterval(loadMatches, 60000); // refresh every 60s
+</script>
+</body>
+</html>
